@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prismium Studio | Station Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1e;
+            --panel-bg: #222226;
+            --text-main: #f0f0f0;
+            --text-muted: #888;
+            --accent-color: #5ab4c5;
+            --accent-hover: #4a9bb5;
+            --danger: #d93838;
+            --success: #66bb6a;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        /* Top Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 25px;
+            background-color: #111114;
+            border-bottom: 1px solid #333;
+        }
+
+        .nav-brand-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-brand-main {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #fff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-brand-sub {
+            font-size: 0.75rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: -2px;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid #555;
+            padding: 6px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* Views */
+        .view-container {
+            display: none;
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .view-container.active {
+            display: block;
+        }
+
+        /* Login View */
+        #login-view {
+            text-align: center;
+            margin-top: 15vh;
+        }
+
+        #login-view h1 {
+            color: var(--accent-color);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        /* Dashboard View */
+        .fleet-list {
+            background-color: var(--panel-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .fleet-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        /* Profile View */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background-color: var(--panel-bg);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 85px;
+            height: 85px;
+            background-color: #fff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+            font-size: 26px;
+        }
+
+        .profile-info h2 {
+            margin: 0 0 5px 0;
+        }
+
+        .profile-info p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .permissions-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--panel-bg);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .permissions-table th, .permissions-table td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .perm-badge {
+            background-color: #444;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #ddd;
+        }
+    </style>
+</head>
+<body>
+
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+
+    <div class="navbar">
+        <div class="nav-brand-container">
+            <span class="nav-brand-main">PRISMIUM STUDIO</span>
+            <span class="nav-brand-sub">Orion Drift Station</span>
+        </div>
+        <div class="nav-controls" id="nav-controls">
+            <button class="btn" onclick="loginWithMeta()">Login</button>
+        </div>
+    </div>
+
+    <div id="login-view" class="view-container active">
+        <h1>Station Dashboard</h1>
+        <p style="color: var(--text-muted);">Please link your account to manage your fleets.</p>
+        <button class="btn" onclick="loginWithMeta()" style="margin-top: 20px; border-color: var(--accent-color); padding: 12px 30px;">Login with Meta</button>
+    </div>
+
+    <div id="dashboard-view" class="view-container">
+        <h1>Welcome, <span id="dash-username" style="color: var(--accent-color);">User</span>!</h1>
+        <p>Active Station Fleets:</p>
+        
+        <div class="fleet-list">
+            <div class="fleet-item" style="font-weight: bold; color: var(--text-muted); text-transform: uppercase; font-size: 0.8rem;">
+                <span>Fleet Name</span>
+                <span>Status</span>
+                <span>Players</span>
+            </div>
+            <div class="fleet-item">
+                <span>ARES SHIP 4v4</span>
+                <span style="color: var(--success);">ONLINE</span>
+                <span>135</span>
+            </div>
+            <div class="fleet-item">
+                <span>Basketball Community</span>
+                <span style="color: var(--success);">ONLINE</span>
+                <span>30</span>
+            </div>
+            <div class="fleet-item">
+                <span>Empty Test Fleet</span>
+                <span style="color: var(--danger);">OFFLINE</span>
+                <span>0</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-view" class="view-container">
+        <div class="profile-header">
+            <div class="avatar" id="prof-avatar">-_-</div>
+            <div class="profile-info">
+                <h2 id="prof-username">User</h2>
+                <p id="prof-id">0000000000000000</p>
+                <p style="margin-top: 10px;">Auth Source: <span class="perm-badge">Meta Platform</span></p>
+            </div>
+        </div>
+
+        <h3>Permissions</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">The following permissions are verified via Meta authentication.</p>
+        <table class="permissions-table">
+            <tr>
+                <th>Scope</th>
+                <th>Privileges</th>
+            </tr>
+            <tr>
+                <td>Global</td>
+                <td><span class="perm-badge" id="prof-perms">fleet.join</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Initialize Meta SDK
+        window.fbAsyncInit = function() {
+            FB.init({
+                appId      : 'YOUR_META_APP_ID_HERE', // Put your App ID from Facebook Developer Portal here
+                cookie     : true,
+                xfbml      : true,
+                version    : 'v19.0'
+            });
+            
+            FB.getLoginStatus(function(response) {
+                if (response.status === 'connected') {
+                    fetchUserData();
+                }
+            });
+        };
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        function loginWithMeta() {
+            FB.login(function(response) {
+                if (response.authResponse) {
+                    fetchUserData();
+                } else {
+                    alert("Authentication cancelled.");
+                }
+            }, {scope: 'public_profile'});
+        }
+
+        function fetchUserData() {
+            FB.api('/me', function(response) {
+                currentUser = {
+                    username: response.name,
+                    id: response.id,
+                    perms: ["fleet.join"]
+                };
+
+                // Admin override for X9Q
+                if(currentUser.username === "X9Q") {
+                    currentUser.perms.push("godmic.*");
+                }
+
+                updateUI();
+                switchView('dashboard-view');
+            });
+        }
+
+        function updateUI() {
+            if (!currentUser) return;
+
+            // Update Nav Controls
+            document.getElementById('nav-controls').innerHTML = `
+                <button class="btn" onclick="logout()">Logout</button>
+                <button class="btn" onclick="switchView('profile-view')" style="font-weight: bold; border-color: var(--accent-color);">${currentUser.username}</button>
+            `;
+
+            document.getElementById('dash-username').innerText = currentUser.username;
+            document.getElementById('prof-username').innerText = currentUser.username;
+            document.getElementById('prof-id').innerText = currentUser.id;
+            document.getElementById('prof-perms').innerText = currentUser.perms.join(', ');
+            
+            // Generate initials for avatar
+            let initials = currentUser.username.substring(0, 2).toUpperCase();
+            document.getElementById('prof-avatar').innerText = initials;
+        }
+
+        function logout() {
+            FB.logout(function(response) {
+                currentUser = null;
+                document.getElementById('nav-controls').innerHTML = `
+                    <button class="btn" onclick="loginWithMeta()">Login</button>
+                `;
+                switchView('login-view');
+            });
+        }
+    </script>
+</body>
+</html>
